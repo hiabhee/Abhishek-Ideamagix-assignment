@@ -38,15 +38,21 @@ function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-8">
-      <h1 className="text-2xl font-bold">Lecture Scheduling</h1>
+    <main
+      className={`mx-auto space-y-5 px-4 py-8 ${
+        session ? 'max-w-3xl' : 'flex min-h-screen max-w-sm flex-col justify-center'
+      }`}
+    >
+      <h1 className={`text-2xl font-bold ${session ? '' : 'text-center'}`}>
+        Lecture Scheduling
+      </h1>
       {error && (
         <p className="text-sm text-red-700" role="alert">
           {error}
         </p>
       )}
       {!session ? (
-        <form className="panel max-w-sm space-y-4" onSubmit={login}>
+        <form className="panel space-y-4" onSubmit={login}>
           <p>
             <label>
               Username{' '}
@@ -64,7 +70,7 @@ function Home() {
               />
             </label>
           </p>
-          <button className="button" type="submit">
+          <button className="button mx-auto block" type="submit">
             Sign in
           </button>
         </form>
