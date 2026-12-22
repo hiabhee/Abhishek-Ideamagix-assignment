@@ -78,8 +78,15 @@ MongoDB for the Database
 #### Admin-only routes
 
 - **`GET /api/admin`** lists instructors, courses, and lectures for the admin dashboard.
-- **`POST /api/courses`** creates a course from its name, level, description, and image URL.
-- **`POST /api/lectures`** assigns a course lecture to an instructor on a date, with a limit of one lecture per instructor per day.
+- **`POST /api/courses`** creates a course with a unique name, level, description, and image URL.
+- **`PUT /api/courses/:id`** edits a course.
+- **`PATCH /api/courses/:id`** archives or restores a course.
+- **`POST /api/instructors`** creates an instructor account.
+- **`PUT /api/instructors/:id`** updates an instructor's name and username and optionally resets their password.
+- **`PATCH /api/instructors/:id`** deactivates or reactivates an instructor account.
+- **`POST /api/lectures`** assigns a lecture to an active instructor for an active course, with a limit of one lecture per instructor per day.
+- **`PUT /api/lectures/:lectureId`** changes a lecture's course, instructor, or date.
+- **`DELETE /api/lectures/:lectureId`** deletes a scheduled lecture.
 
 
 ### Database and models
