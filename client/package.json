@@ -15,7 +15,7 @@
     "@babel/core": "^7.6.2",
     "@babel/preset-flow": "^7.0.0",
     "@hack4impact-uiuc/eslint-plugin": "^2.0.10",
-    "cypress": "^6.3.0",
+    "cypress": "15",
     "eslint": "^7.18.0",
     "eslint-plugin-flowtype": "^5.2.0",
     "flow-bin": "^0.143.1",
@@ -30,8 +30,9 @@
     "format:check": "prettier --check \"./**/*.{js,jsx,css,scss,json,md}\"",
     "flow": "flow",
     "build": "npm run lint && DISABLE_ESLINT_PLUGIN=true react-scripts build",
-    "test": "yarn run cypress run",
-    "eject": "react-scripts eject"
+    "test": "cypress run",
+    "eject": "react-scripts eject",
+    "test:unit": "react-scripts test --watchAll=false --runInBand"
   },
   "browserslist": {
     "production": [

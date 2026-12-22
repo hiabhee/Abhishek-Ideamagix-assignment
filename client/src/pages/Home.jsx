@@ -40,7 +40,9 @@ function Home() {
   return (
     <main
       className={`mx-auto space-y-5 px-4 py-8 ${
-        session ? 'max-w-3xl' : 'flex min-h-screen max-w-sm flex-col justify-center'
+        session
+          ? 'max-w-5xl'
+          : 'flex min-h-screen max-w-sm flex-col justify-center'
       }`}
     >
       <h1 className={`text-2xl font-bold ${session ? '' : 'text-center'}`}>

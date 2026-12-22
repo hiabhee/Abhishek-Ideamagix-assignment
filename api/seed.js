@@ -58,11 +58,12 @@ async function seed() {
     },
   ];
 
+  await Course.init();
   for (const course of courses) {
     const result = await Course.updateOne(
       { name: course.name },
       { $setOnInsert: course },
-      { upsert: true },
+      { upsert: true, collation: { locale: 'en', strength: 2 } },
     );
     if (result.upsertedId) console.log(`Added course: ${course.name}`);
   }

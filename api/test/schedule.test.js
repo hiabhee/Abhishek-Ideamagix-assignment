@@ -71,3 +71,58 @@ test('declares a unique index on instructor and date', () => {
     expect.objectContaining({ unique: true }),
   ]);
 });
+
+test('enforces case-insensitive course uniqueness and reports duplicates', async () => {
+  expect(Course.schema.indexes()).toContainEqual([
+    { name: 1 },
+    expect.objectContaining({
+      unique: true,
+      collation: { locale: 'en', strength: 2 },
+    }),
+  ]);
+  jest.spyOn(Course, 'init').mockResolvedValue();
+  jest.spyOn(Course, 'create').mockRejectedValueOnce({ code: 11000 });
+  await request(app)
+    .post('/api/courses')
+    .set('Authorization', `Bearer ${token}`)
+    .send({
+      name: 'Math',
+      level: '1',
+      description: 'Basics',
+      image: 'https://example.com/math.png',
+    })
+    .expect(409);
+});
+
+const id = '507f1f77bcf86cd799439014';
+test('updates a lecture and rejects scheduling conflicts', async () => {
+  const update = jest
+    .spyOn(Lecture, 'findByIdAndUpdate')
+    .mockResolvedValueOnce(lecture)
+    .mockRejectedValueOnce({ code: 11000 });
+  const edit = () =>
+    request(app)
+      .put(`/api/lectures/${id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send(lecture);
+  await edit().expect(200, lecture);
+  expect(update).toHaveBeenCalledWith(id, lecture, {
+    new: true,
+    runValidators: true,
+  });
+  await edit().expect(409);
+});
+
+test('deletes the requested lecture and reports a missing lecture', async () => {
+  const remove = jest
+    .spyOn(Lecture, 'findByIdAndDelete')
+    .mockResolvedValueOnce(lecture)
+    .mockResolvedValueOnce(null);
+  const del = () =>
+    request(app)
+      .delete(`/api/lectures/${id}`)
+      .set('Authorization', `Bearer ${token}`);
+  await del().expect(204);
+  expect(remove).toHaveBeenCalledWith(id);
+  await del().expect(404);
+});

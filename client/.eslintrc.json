@@ -3,9 +3,7 @@
     "plugin:@hack4impact-uiuc/base",
     "plugin:@hack4impact-uiuc/react"
   ],
-  "plugins": [
-    "@hack4impact-uiuc"
-  ],
+  "plugins": ["@hack4impact-uiuc"],
   "rules": {
     "import/order": [
       "warn",

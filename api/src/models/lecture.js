@@ -14,6 +14,6 @@ const schema = new mongoose.Schema({
   date: { type: String, required: true },
 });
 
-schema.index({ instructor: 1, date: 1 }, { unique: true });  // allow only one lecture for each instructor and date
+schema.index({ instructor: 1, date: 1 }, { unique: true }); // allow only one lecture for each instructor and date
 
 module.exports = mongoose.model('Lecture', schema);
