@@ -29,16 +29,21 @@ npm install
 cd ..
 ```
 
-For a fresh setup, copy `api/example.env` to `api/.env` and set `DB_URL` to your development MongoDB connection string. Then seed the database and start both services:
+### Restore the demo database
+
+Start MongoDB locally on port 27017 and install MongoDB Database Tools. Place `ideamagix-demo-db.archive.gz` in the repository root. Make sure the local `ideamagix_demo` database is empty or doesn't exist, then run this command from the repository root.
 
 ```sh
-cd api
-npm run seed
-cd ..
-bash dev.sh
+mongorestore --uri="mongodb://127.0.0.1:27017" --archive="ideamagix-demo-db.archive.gz" --gzip --nsFrom="ideamagix_seed.*" --nsTo="ideamagix_demo.*" --stopOnError
 ```
 
-Open [http://localhost:3000](http://localhost:3000) for the React app. The API runs at [http://localhost:9000](http://localhost:9000) by default. The seed command creates demo users and courses and prints credentials for newly created users.
+Start the app with the restored database. Skip `npm run seed` because the archive already includes the demo accounts, three courses and six lectures.
+
+```sh
+DB_URL=mongodb://127.0.0.1:27017/ideamagix_demo bash dev.sh
+```
+
+Open [http://localhost:3000](http://localhost:3000) and sign in with one of the demo accounts below. As admin, open **Lectures** to see all six assignments. Each instructor sees two lectures under **My lectures**.
 
 ### Demo sign-in credentials
 
@@ -46,6 +51,15 @@ Open [http://localhost:3000](http://localhost:3000) for the React app. The API r
 - **Instructor** — username `rahul`, password `rahul@123`
 - **Instructor** — username `priya`, password `priya@123`
 - **Instructor** — username `neha`, password `neha@123`
+
+### Optional setup without the archive
+
+To start without scheduled lectures, copy `api/example.env` to `api/.env` and set `DB_URL` to an empty local development database. From the repository root, run the following commands.
+
+```sh
+(cd api && npm run seed)
+bash dev.sh
+```
 
 ### Testing
 
@@ -98,15 +112,16 @@ The API connects to MongoDB through Mongoose using the `DB_URL` environment vari
 - **Lecture** stores a date and references a Course and an instructor User by their MongoDB IDs. A unique compound index on `instructor` and `date` limits each instructor to one lecture per day.
 - **Home** defines an optional `text` field for the sample home route, which currently returns hard-coded text.
 
-### How we prevented the duplicate lecture assignments
+### How we prevent lecture clashes
 
-The backend treats two lectures assigned to the same instructor on the same calendar date as a scheduling clash. The API requires a valid date in `YYYY-MM-DD` format, and the Lecture model defines a unique compound index on `instructor` and `date`:
+An instructor can teach only one lecture per day. For example, if Rahul already has a React lecture on January 1, the admin cannot assign him another lecture that day, even for a different course. Priya can still teach on January 1, and Rahul can teach again on January 2.
+
+The [Lecture model](api/src/models/lecture.js) makes each instructor and date pair unique in MongoDB.
 
 ```js
 schema.index({ instructor: 1, date: 1 }, { unique: true });
 ```
 
-MongoDB allows only one lecture for each instructor and date, even if the lectures are for different courses or two requests arrive at the same time. Different instructors can still have lectures on the same date.
+The same rule applies when creating or editing a lecture. Changing only the course is allowed. If an edit would double-book an instructor, the [API](api/src/api/schedule.js) returns `409 Conflict`, the admin sees an error, and the original lecture stays unchanged.
 
-When an admin submits a duplicate through `POST /api/lectures`, MongoDB rejects the insert with error code `11000`. The API returns `409 Conflict`, and the admin form displays “This instructor already has a lecture on that date.”
-
+MongoDB also enforces this rule when two admins try to book the same instructor for the same day at the same time. Only one booking succeeds.
